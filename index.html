@@ -4,370 +4,260 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Rompecabezas de la Letra E</title>
-    <!-- Font Awesome for clean user interface icons -->
+    <!-- FontAwesome icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
     <style>
+        :root {
+            --bg-color: #8b9bb4;
+            --grid-line: rgba(255, 255, 255, 0.25);
+            --panel-bg: rgba(255, 255, 255, 0.92);
+            --panel-border: #cbd5e1;
+            --text-color: #1e293b;
+            --primary-btn: #2563eb;
+            --primary-btn-hover: #1d4ed8;
+            --accent-btn: #059669;
+            --accent-btn-hover: #047857;
+            --danger-btn: #dc2626;
+            --piece-color: #111111;
+            --piece-stroke: #000000;
+            --shadow-color: rgba(0,0,0,0.15);
+        }
+
+        body.theme-light {
+            --bg-color: #e2e8f0;
+            --grid-line: rgba(0, 0, 0, 0.12);
+            --panel-bg: rgba(255, 255, 255, 0.95);
+            --panel-border: #cbd5e1;
+            --text-color: #0f172a;
+        }
+
+        body.theme-dark {
+            --bg-color: #1e293b;
+            --grid-line: rgba(255, 255, 255, 0.12);
+            --panel-bg: rgba(30, 41, 59, 0.95);
+            --panel-border: #475569;
+            --text-color: #f8fafc;
+        }
+
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             user-select: none;
             -webkit-user-select: none;
-            touch-action: none;
+            touch-action: manipulation;
         }
 
-        /* Color Themes (Default is Grey) */
-        :root {
-            --bg-color: #828e9b;
-            --board-bg: #909dae;
-            --board-grid: rgba(255, 255, 255, 0.22);
-            --panel-bg: #2d3748;
-            --panel-border: #4a5568;
-            --text-color: #f7fafc;
-            --text-muted: #cbd5e0;
-            --primary-btn: #3182ce;
-            --primary-btn-hover: #2b6cb0;
-            --secondary-btn: #4a5568;
-            --secondary-btn-hover: #718096;
-            --accent-green: #38a169;
-            --accent-yellow: #d69e2e;
-            --piece-fill: #111111;
-            --piece-stroke: #222222;
-        }
-
-        /* Light Theme */
-        body.theme-light {
-            --bg-color: #cbd5e0;
-            --board-bg: #e2e8f0;
-            --board-grid: rgba(0, 0, 0, 0.12);
-            --panel-bg: #ffffff;
-            --panel-border: #e2e8f0;
-            --text-color: #1a202c;
-            --text-muted: #4a5568;
-            --primary-btn: #3182ce;
-            --primary-btn-hover: #2b6cb0;
-            --secondary-btn: #edf2f7;
-            --secondary-btn-hover: #e2e8f0;
-        }
-
-        /* Dark Theme */
-        body.theme-dark {
-            --bg-color: #1a202c;
-            --board-bg: #2d3748;
-            --board-grid: rgba(255, 255, 255, 0.12);
-            --panel-bg: #171923;
-            --panel-border: #2d3748;
-            --text-color: #edf2f7;
-            --text-muted: #a0aec0;
-            --primary-btn: #3182ce;
-            --primary-btn-hover: #2b6cb0;
-            --secondary-btn: #2d3748;
-            --secondary-btn-hover: #4a5568;
-        }
-
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
             transition: background-color 0.3s ease;
         }
 
-        .app-container {
-            display: flex;
-            flex-direction: column;
-            height: 100vh;
-            width: 100vw;
+        /* GRID BACKGROUND */
+        .workspace {
+            flex: 1;
+            position: relative;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+                linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px);
+            background-size: 25px 25px;
+            overflow: hidden;
         }
 
+        /* NAVBAR & CONTROLS HEADER */
         header {
-            background-color: var(--panel-bg);
+            background: var(--panel-bg);
             border-bottom: 1px solid var(--panel-border);
             padding: 10px 16px;
             display: flex;
+            flex-wrap: wrap;
+            align-items: center;
             justify-content: space-between;
-            align-items: center;
-            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
-            z-index: 20;
-        }
-
-        .header-title {
-            display: flex;
-            align-items: center;
             gap: 12px;
+            z-index: 10;
+            box-shadow: 0 2px 10px var(--shadow-color);
+            backdrop-filter: blur(8px);
         }
 
-        .logo-box {
-            width: 36px;
-            height: 36px;
-            background: #000000;
-            color: #ffffff;
-            font-weight: 800;
-            font-size: 20px;
-            border-radius: 8px;
+        .brand {
             display: flex;
             align-items: center;
-            justify-content: center;
-            border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .header-text h1 {
-            font-size: 1.1rem;
+            gap: 10px;
+            font-size: 1.2rem;
             font-weight: 700;
-            line-height: 1.2;
-            color: var(--text-color);
         }
 
-        .header-text p {
-            font-size: 0.75rem;
-            color: var(--text-muted);
+        .brand i {
+            color: var(--primary-btn);
+            font-size: 1.4rem;
         }
 
         .header-actions {
             display: flex;
             align-items: center;
             gap: 8px;
+            flex-wrap: wrap;
         }
 
         .btn {
-            background-color: var(--secondary-btn);
-            color: var(--text-color);
+            background-color: #f1f5f9;
+            color: #334155;
             border: 1px solid var(--panel-border);
-            padding: 8px 12px;
+            padding: 8px 14px;
             border-radius: 8px;
-            cursor: pointer;
-            font-size: 0.85rem;
+            font-size: 0.9rem;
             font-weight: 600;
+            cursor: pointer;
             display: inline-flex;
             align-items: center;
             gap: 6px;
             transition: all 0.2s ease;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
         }
 
         .btn:hover {
-            background-color: var(--secondary-btn-hover);
+            background-color: #e2e8f0;
+            transform: translateY(-1px);
+        }
+
+        .btn:active {
+            transform: translateY(0);
         }
 
         .btn-primary {
             background-color: var(--primary-btn);
-            color: #ffffff;
-            border: none;
+            color: white;
+            border-color: var(--primary-btn);
         }
-
         .btn-primary:hover {
             background-color: var(--primary-btn-hover);
         }
 
-        .btn-success {
-            background-color: var(--accent-green);
-            color: #ffffff;
-            border: none;
+        .btn-accent {
+            background-color: var(--accent-btn);
+            color: white;
+            border-color: var(--accent-btn);
+        }
+        .btn-accent:hover {
+            background-color: var(--accent-btn-hover);
         }
 
-        .btn-success:hover {
-            filter: brightness(0.9);
-        }
-
-        main {
-            flex: 1;
-            display: flex;
-            flex-direction: column;
-            position: relative;
-            overflow: hidden;
-        }
-
-        @media (min-width: 768px) {
-            main {
-                flex-direction: row;
-            }
-        }
-
-        .board-container {
-            flex: 1;
-            position: relative;
-            background-color: var(--board-bg);
-            background-image: 
-                linear-gradient(to right, var(--board-grid) 1px, transparent 1px),
-                linear-gradient(to bottom, var(--board-grid) 1px, transparent 1px);
-            background-size: 25px 25px;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            transition: background-color 0.3s ease;
-        }
-
-        .pieces-layer {
-            position: absolute;
-            inset: 0;
-            z-index: 10;
-        }
-
+        /* PIECE STYLING */
         .puzzle-piece {
             position: absolute;
             cursor: grab;
-            transition: transform 0.15s cubic-bezier(0.2, 0, 0.2, 1);
-            filter: none;
+            touch-action: none;
+            /* Explicitly no drop-shadows as requested */
+            filter: none !important;
+            transition: transform 0.15s ease-out;
+            will-change: transform, left, top;
         }
 
-        .puzzle-piece:active {
+        .puzzle-piece:active, .puzzle-piece.dragging {
             cursor: grabbing;
+            z-index: 100 !important;
         }
 
-        .puzzle-piece.selected {
-            filter: none;
+        .puzzle-piece.selected svg {
+            outline: 2px dashed #2563eb;
+            outline-offset: 4px;
+            border-radius: 4px;
         }
 
-        .puzzle-piece svg path {
-            fill: var(--piece-fill);
-            stroke: var(--piece-stroke);
-            stroke-width: 2px;
+        .puzzle-piece svg {
+            display: block;
+            pointer-events: visiblePainted;
         }
 
-        .puzzle-piece.selected svg path {
-            stroke: #3182ce;
-            stroke-width: 3px;
-        }
-
-        aside {
-            width: 100%;
-            background-color: var(--panel-bg);
-            border-top: 1px solid var(--panel-border);
-            padding: 12px 16px;
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            z-index: 20;
-            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.15);
-        }
-
-        @media (min-width: 768px) {
-            aside {
-                width: 300px;
-                border-top: none;
-                border-left: 1px solid var(--panel-border);
-                justify-content: space-between;
-            }
-        }
-
-        .control-group {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-        }
-
-        .control-label {
-            font-size: 0.7rem;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            color: var(--text-muted);
-            font-weight: 700;
-        }
-
-        .status-badge {
-            background-color: rgba(0,0,0,0.15);
-            padding: 8px 12px;
-            border-radius: 6px;
-            font-size: 0.85rem;
-            font-weight: 600;
-            color: var(--primary-btn);
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .rotation-buttons {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 6px;
-        }
-
-        .rot-btn {
-            background-color: var(--secondary-btn);
-            color: var(--text-color);
-            border: 1px solid var(--panel-border);
-            border-radius: 8px;
-            padding: 8px 4px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            cursor: pointer;
-            transition: all 0.15s ease;
-        }
-
-        .rot-btn:hover {
-            background-color: var(--secondary-btn-hover);
-        }
-
-        .rot-btn i {
-            font-size: 1rem;
-            margin-bottom: 2px;
-        }
-
-        .rot-btn span {
-            font-size: 0.65rem;
-            color: var(--text-muted);
-        }
-
-        .slider-container {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .slider-container input[type="range"] {
-            flex: 1;
-            cursor: pointer;
-            accent-color: var(--primary-btn);
-        }
-
-        .slider-value {
-            font-family: monospace;
-            font-size: 0.85rem;
-            font-weight: bold;
-            color: var(--primary-btn);
-            width: 36px;
-            text-align: right;
-        }
-
-        .info-tip {
+        /* FLOATING SIDEBAR FOR CONTROLS */
+        .controls-bar {
             position: absolute;
-            top: 12px;
+            bottom: 50px;
             left: 50%;
             transform: translateX(-50%);
-            background-color: var(--panel-bg);
-            color: var(--text-color);
-            padding: 8px 16px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 500;
+            background: var(--panel-bg);
             border: 1px solid var(--panel-border);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-            pointer-events: none;
-            z-index: 15;
+            padding: 8px 16px;
+            border-radius: 30px;
             display: flex;
             align-items: center;
-            gap: 8px;
-            white-space: nowrap;
+            gap: 12px;
+            z-index: 20;
+            box-shadow: 0 4px 20px var(--shadow-color);
+            backdrop-filter: blur(8px);
         }
 
-        .modal-overlay {
-            position: fixed;
-            inset: 0;
-            background-color: rgba(0, 0, 0, 0.65);
-            backdrop-filter: blur(4px);
-            z-index: 50;
+        .controls-bar span {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-color);
+        }
+
+        .icon-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            border: 1px solid var(--panel-border);
+            background: #ffffff;
+            color: #334155;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 16px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: #f1f5f9;
+            color: var(--primary-btn);
+            transform: scale(1.08);
+        }
+
+        /* INFO TIP */
+        .info-tip {
+            position: absolute;
+            top: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--panel-bg);
+            border: 1px solid var(--panel-border);
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-color);
+            z-index: 5;
+            box-shadow: 0 2px 8px var(--shadow-color);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+        }
+
+        /* MODAL DIALOGS */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
             opacity: 0;
             pointer-events: none;
-            transition: opacity 0.25s ease;
+            transition: opacity 0.3s ease;
         }
 
         .modal-overlay.active {
@@ -376,16 +266,15 @@
         }
 
         .modal-card {
-            background-color: var(--panel-bg);
-            color: var(--text-color);
-            border: 1px solid var(--panel-border);
+            background: #ffffff;
+            color: #0f172a;
             border-radius: 16px;
-            max-width: 440px;
-            width: 100%;
-            padding: 24px;
-            box-shadow: 0 20px 30px rgba(0,0,0,0.3);
-            transform: translateY(10px);
-            transition: transform 0.25s ease;
+            padding: 24px 28px;
+            max-width: 480px;
+            width: 90%;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.2);
+            transform: translateY(20px);
+            transition: transform 0.3s ease;
         }
 
         .modal-overlay.active .modal-card {
@@ -396,62 +285,49 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 12px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid var(--panel-border);
+            margin-bottom: 16px;
         }
 
         .modal-header h2 {
-            font-size: 1.15rem;
-            font-weight: 700;
+            font-size: 1.3rem;
             display: flex;
             align-items: center;
             gap: 8px;
+            color: #1e293b;
         }
 
-        .close-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 1.2rem;
-            cursor: pointer;
-            padding: 4px;
+        .modal-body {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #475569;
+            margin-bottom: 20px;
         }
 
-        .close-btn:hover {
-            color: var(--text-color);
+        .modal-body ul {
+            margin-left: 20px;
+            margin-top: 8px;
+            margin-bottom: 12px;
         }
 
-        .instructions-list {
-            list-style: none;
+        .modal-body li {
+            margin-bottom: 6px;
+        }
+
+        .modal-footer {
             display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin: 16px 0;
-            font-size: 0.88rem;
-            line-height: 1.4;
-        }
-
-        .instructions-list li {
-            display: flex;
-            align-items: flex-start;
+            justify-content: flex-end;
             gap: 10px;
         }
 
-        .instructions-list i {
-            color: var(--primary-btn);
-            margin-top: 3px;
-        }
-
-        /* Footer styling */
+        /* FOOTER */
         footer {
-            background-color: var(--panel-bg);
+            background: var(--panel-bg);
             border-top: 1px solid var(--panel-border);
-            padding: 8px 16px;
+            padding: 8px;
             text-align: center;
-            font-size: 0.78rem;
-            color: var(--text-muted);
-            z-index: 20;
+            font-size: 0.8rem;
+            color: var(--text-color);
+            z-index: 10;
         }
 
         footer a {
@@ -464,196 +340,145 @@
             text-decoration: underline;
         }
 
-        .victory-icon {
-            width: 64px;
-            height: 64px;
-            background-color: rgba(56, 161, 105, 0.15);
-            color: var(--accent-green);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin: 0 auto 16px auto;
-            font-size: 2rem;
+        @media (max-width: 640px) {
+            header {
+                padding: 8px 12px;
+            }
+            .brand span {
+                font-size: 1rem;
+            }
+            .btn {
+                padding: 6px 10px;
+                font-size: 0.8rem;
+            }
+            .controls-bar {
+                bottom: 40px;
+                padding: 6px 12px;
+                gap: 8px;
+            }
+            .icon-btn {
+                width: 32px;
+                height: 32px;
+            }
         }
     </style>
 </head>
 <body class="theme-grey">
 
-    <div class="app-container">
-        <!-- HEADER / NAVIGATION -->
-        <header>
-            <div class="header-title">
-                <div class="logo-box">E</div>
-                <div class="header-text">
-                    <h1>Rompecabezas de la Letra E</h1>
-                    <p>3 piezas interactivas</p>
-                </div>
-            </div>
+    <!-- HEADER / NAVIGATION -->
+    <header>
+        <div class="brand">
+            <i class="fa-solid fa-puzzle-piece"></i>
+            <span>Rompecabezas de la Letra E</span>
+        </div>
+        <div class="header-actions">
+            <button class="btn" onclick="toggleTheme()" id="themeBtn" title="Cambiar tema de fondo">
+                <i class="fa-solid fa-palette"></i> Fondo
+            </button>
+            <button class="btn" onclick="openModal('instructionsModal')" title="Instrucciones">
+                <i class="fa-solid fa-circle-info"></i> Instrucciones
+            </button>
+            <button class="btn btn-accent" onclick="checkSolution()" title="Comprobar si está resuelto">
+                <i class="fa-solid fa-circle-check"></i> Comprobar
+            </button>
+            <button class="btn" onclick="resetPositions()" title="Reiniciar posiciones">
+                <i class="fa-solid fa-rotate-left"></i> Reiniciar
+            </button>
+        </div>
+    </header>
 
-            <div class="header-actions">
-                <!-- Theme Toggle Button -->
-                <button id="themeToggleBtn" class="btn" title="Cambiar Fondo (Gris / Claro / Oscuro)">
-                    <i class="fa-solid fa-palette"></i>
-                    <span id="themeLabel">Fondo: Gris</span>
-                </button>
+    <!-- WORKSPACE AREA WITH GRID -->
+    <main class="workspace" id="workspace">
+        <div class="info-tip" id="infoTip">
+            <i class="fa-solid fa-hand-pointer" style="color: var(--primary-btn);"></i>
+            <span>Haz <strong>doble clic</strong> o <strong>doble toque</strong> sobre una pieza para girarla</span>
+        </div>
 
-                <!-- Instructions Button -->
-                <button id="instructionsBtn" class="btn">
-                    <i class="fa-solid fa-circle-info"></i>
-                    <span>Instrucciones</span>
-                </button>
+        <!-- PUZZLE PIECES WILL BE DYNAMICALLY RENDERED HERE -->
+    </main>
 
-                <!-- Audio Toggle Button -->
-                <button id="soundToggle" class="btn" title="Activar/Desactivar Sonido">
-                    <i class="fa-solid fa-volume-high" id="soundIcon"></i>
-                </button>
-            </div>
-        </header>
-
-        <!-- MAIN PUZZLE WORKSPACE -->
-        <main>
-            <div id="boardContainer" class="board-container">
-                
-                <!-- Floating Info Tip -->
-                <div id="infoTip" class="info-tip">
-                    <i class="fa-solid fa-hand-pointer" style="color: var(--primary-btn);"></i>
-                    <span>Haz <strong>doble clic</strong> o <strong>doble toque</strong> sobre una pieza para girarla</span>
-                </div>
-
-                <!-- Dynamic SVG Pieces Container -->
-                <div id="piecesContainer" class="pieces-layer"></div>
-            </div>
-
-            <!-- CONTROLS SIDEBAR -->
-            <aside>
-                <div style="display: flex; flex-direction: column; gap: 12px;">
-                    <div class="control-group">
-                        <span class="control-label">Pieza Seleccionada</span>
-                        <div id="selectedPieceLabel" class="status-badge">
-                            <i class="fa-solid fa-mouse-pointer" style="color: var(--text-muted);"></i>
-                            <span>Haz clic en una pieza</span>
-                        </div>
-                    </div>
-
-                    <div class="control-group">
-                        <span class="control-label">Controles de Rotación</span>
-                        <div class="rotation-buttons">
-                            <button id="rotCCW" class="rot-btn" title="Girar -45°">
-                                <i class="fa-solid fa-rotate-left"></i>
-                                <span>-45°</span>
-                            </button>
-                            <button id="rotCW" class="rot-btn" title="Girar +45°">
-                                <i class="fa-solid fa-rotate-right"></i>
-                                <span>+45°</span>
-                            </button>
-                            <button id="rot90" class="rot-btn" title="Girar +90°">
-                                <i class="fa-solid fa-arrows-rotate"></i>
-                                <span>+90°</span>
-                            </button>
-                            <button id="flipBtn" class="rot-btn" title="Voltear Pieza">
-                                <i class="fa-solid fa-right-left"></i>
-                                <span>Voltear</span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <div class="control-group">
-                        <span class="control-label">Ángulo Libre</span>
-                        <div class="slider-container">
-                            <input type="range" id="angleSlider" min="0" max="360" value="0" step="5">
-                            <span id="angleValue" class="slider-value">0°</span>
-                        </div>
-                    </div>
-                </div>
-
-                <div style="display: flex; flex-direction: column; gap: 8px;">
-                    <button id="checkBtn" class="btn btn-primary" style="justify-content: center; padding: 10px;">
-                        <i class="fa-solid fa-circle-check"></i>
-                        <span>Comprobar Solución</span>
-                    </button>
-                    <button id="resetBtn" class="btn" style="justify-content: center;">
-                        <i class="fa-solid fa-arrow-rotate-left"></i>
-                        <span>Reiniciar Piezas</span>
-                    </button>
-                </div>
-            </aside>
-        </main>
-
-        <!-- FOOTER CREDIT -->
-        <footer>
-            Construida por <a href="https://blogsaverroes.juntadeandalucia.es/ellocodelamochila/portada/" target="_blank" rel="noopener noreferrer">El loco de la mochila</a> en 2026
-        </footer>
+    <!-- FLOATING ROTATION / ACTION CONTROLS -->
+    <div class="controls-bar">
+        <span>Rotar pieza:</span>
+        <button class="icon-btn" onclick="rotateSelected(-90)" title="Girar -90°">
+            <i class="fa-solid fa-rotate-left"></i>
+        </button>
+        <button class="icon-btn" onclick="rotateSelected(90)" title="Girar +90°">
+            <i class="fa-solid fa-rotate-right"></i>
+        </button>
+        <button class="icon-btn" onclick="flipSelected()" title="Voltear horizontalmente">
+            <i class="fa-solid fa-right-left"></i>
+        </button>
     </div>
 
     <!-- INSTRUCTIONS MODAL -->
-    <div id="instructionsModal" class="modal-overlay">
+    <div class="modal-overlay" id="instructionsModal">
         <div class="modal-card">
             <div class="modal-header">
-                <h2><i class="fa-solid fa-book-open" style="color: var(--primary-btn);"></i> Instrucciones de Uso</h2>
-                <button class="close-btn" id="closeInstructionsBtn"><i class="fa-solid fa-xmark"></i></button>
+                <h2><i class="fa-solid fa-circle-info" style="color: var(--primary-btn);"></i> Instrucciones</h2>
+                <button class="icon-btn" onclick="closeModal('instructionsModal')"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <ul class="instructions-list">
-                <li>
-                    <i class="fa-solid fa-hand-pointer"></i>
-                    <span><strong>Mover piezas:</strong> Pulsa y arrastra cualquier pieza con el ratón o con el dedo.</span>
-                </li>
-                <li>
-                    <i class="fa-solid fa-rotate"></i>
-                    <span><strong>Girar rápido:</strong> Haz <strong>doble clic</strong> o <strong>doble toque</strong> sobre una pieza para rotarla 90 grados.</span>
-                </li>
-                <li>
-                    <i class="fa-solid fa-sliders"></i>
-                    <span><strong>Control preciso:</strong> Usa los botones del panel lateral o el deslizador de ángulo para ajustar la orientación exacta o voltearla.</span>
-                </li>
-                <li>
-                    <i class="fa-solid fa-puzzle-piece"></i>
-                    <span><strong>Objetivo:</strong> Coloca y encaja perfectamente las tres piezas negras para construir la letra <strong>E</strong>.</span>
-                </li>
-            </ul>
-            <button class="btn btn-primary" id="gotItBtn" style="width: 100%; justify-content: center; padding: 10px;">
-                ¡Entendido, a jugar!
-            </button>
+            <div class="modal-body">
+                <p>El objetivo es organizar las <strong>tres piezas negras</strong> sobre la cuadrícula para construir correctamente la <strong>letra E</strong>.</p>
+                <ul>
+                    <li><strong>Mover:</strong> Pulsa y arrastra cualquier pieza por la pantalla.</li>
+                    <li><strong>Girar 90°:</strong> Haz <strong>doble clic</strong> o <strong>doble toque táctil</strong> directamente sobre una pieza.</li>
+                    <li><strong>Alineación:</strong> Coloca y orienta las piezas en la cuadrícula hasta formar la letra E.</li>
+                    <li><strong>Comprobar:</strong> Haz clic en el botón <em>Comprobar</em> para verificar tu solución.</li>
+                </ul>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-primary" onclick="closeModal('instructionsModal')">Entendido</button>
+            </div>
         </div>
     </div>
 
     <!-- VICTORY MODAL -->
-    <div id="victoryModal" class="modal-overlay">
+    <div class="modal-overlay" id="victoryModal">
         <div class="modal-card" style="text-align: center;">
-            <div class="victory-icon">
-                <i class="fa-solid fa-trophy"></i>
+            <div class="modal-header" style="justify-content: center;">
+                <h2 style="color: #059669; font-size: 1.6rem;">
+                    <i class="fa-solid fa-trophy" style="color: #eab308;"></i> ¡Enhorabuena!
+                </h2>
             </div>
-            <h2 style="font-size: 1.5rem; margin-bottom: 8px;">¡Enhorabuena!</h2>
-            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">
-                Has encajado correctamente las 3 piezas formando la letra <strong>E</strong>.
-            </p>
-            <button class="btn btn-success" id="playAgainBtn" style="width: 100%; justify-content: center; padding: 12px; font-size: 1rem;">
-                <i class="fa-solid fa-rotate-left"></i> Jugar de Nuevo
-            </button>
+            <div class="modal-body">
+                <p style="font-size: 1.1rem; color: #1e293b; margin-bottom: 12px;"><strong>¡Has formado la letra E correctamente!</strong></p>
+                <p>Las piezas están perfectamente orientadas y alineadas.</p>
+            </div>
+            <div class="modal-footer" style="justify-content: center;">
+                <button class="btn btn-accent" onclick="closeModal('victoryModal')">
+                    <i class="fa-solid fa-check"></i> Continuar
+                </button>
+            </div>
         </div>
     </div>
 
+    <!-- FOOTER CREDIT -->
+    <footer>
+        Construida por <a href="https://blogsaverroes.juntadeandalucia.es/ellocodelamochila/portada/" target="_blank" rel="noopener">El loco de la mochila</a> en 2026.
+    </footer>
+
+    <!-- JAVASCRIPT GAME LOGIC -->
     <script>
-        class SoundFX {
+        // Synthesized audio engine using native Web Audio API
+        class SoundEngine {
             constructor() {
                 this.ctx = null;
-                this.enabled = true;
             }
-
             init() {
                 if (!this.ctx) {
-                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) this.ctx = new AudioContext();
                 }
             }
-
-            playPickup() {
-                if (!this.enabled) return;
+            playPick() {
                 this.init();
+                if (!this.ctx) return;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(240, this.ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(480, this.ctx.currentTime + 0.08);
+                osc.frequency.setValueAtTime(220, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(440, this.ctx.currentTime + 0.08);
                 gain.gain.setValueAtTime(0.15, this.ctx.currentTime);
                 gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.08);
                 osc.connect(gain);
@@ -661,15 +486,14 @@
                 osc.start();
                 osc.stop(this.ctx.currentTime + 0.08);
             }
-
             playDrop() {
-                if (!this.enabled) return;
                 this.init();
+                if (!this.ctx) return;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
                 osc.type = 'triangle';
-                osc.frequency.setValueAtTime(320, this.ctx.currentTime);
-                osc.frequency.exponentialRampToValueAtTime(140, this.ctx.currentTime + 0.1);
+                osc.frequency.setValueAtTime(300, this.ctx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(120, this.ctx.currentTime + 0.1);
                 gain.gain.setValueAtTime(0.2, this.ctx.currentTime);
                 gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.1);
                 osc.connect(gain);
@@ -677,253 +501,209 @@
                 osc.start();
                 osc.stop(this.ctx.currentTime + 0.1);
             }
-
             playRotate() {
-                if (!this.enabled) return;
                 this.init();
+                if (!this.ctx) return;
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
                 osc.type = 'sine';
-                osc.frequency.setValueAtTime(500, this.ctx.currentTime);
-                osc.frequency.setValueAtTime(700, this.ctx.currentTime + 0.05);
+                osc.frequency.setValueAtTime(520, this.ctx.currentTime);
+                osc.frequency.linearRampToValueAtTime(660, this.ctx.currentTime + 0.06);
                 gain.gain.setValueAtTime(0.12, this.ctx.currentTime);
-                gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.08);
+                gain.gain.linearRampToValueAtTime(0.01, this.ctx.currentTime + 0.06);
                 osc.connect(gain);
                 gain.connect(this.ctx.destination);
                 osc.start();
-                osc.stop(this.ctx.currentTime + 0.08);
+                osc.stop(this.ctx.currentTime + 0.06);
             }
-
             playVictory() {
-                if (!this.enabled) return;
                 this.init();
-                const notes = [261.63, 329.63, 392.00, 523.25, 659.25];
+                if (!this.ctx) return;
+                const notes = [261.63, 329.63, 392.00, 523.25];
                 notes.forEach((freq, idx) => {
                     const osc = this.ctx.createOscillator();
                     const gain = this.ctx.createGain();
                     osc.type = 'triangle';
                     osc.frequency.value = freq;
-                    gain.gain.setValueAtTime(0, this.ctx.currentTime + idx * 0.1);
-                    gain.gain.linearRampToValueAtTime(0.2, this.ctx.currentTime + idx * 0.1 + 0.05);
-                    gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + idx * 0.1 + 0.5);
+                    const startTime = this.ctx.currentTime + idx * 0.12;
+                    gain.gain.setValueAtTime(0.2, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.35);
                     osc.connect(gain);
                     gain.connect(this.ctx.destination);
-                    osc.start(this.ctx.currentTime + idx * 0.1);
-                    osc.stop(this.ctx.currentTime + idx * 0.1 + 0.5);
+                    osc.start(startTime);
+                    osc.stop(startTime + 0.35);
                 });
             }
         }
 
-        const sound = new SoundFX();
+        const sound = new SoundEngine();
 
-        /**
-         * Precise vector paths derived from the reference photo:
-         * Piece 1: Top L-arm with top-right peak
-         * Piece 2: Middle L-arm with top-right peak
-         * Piece 3: Bottom arm with 45° slanted left end and top-right peak
-         */
-        const PIECE_DEFINITIONS = [
-            {
-                id: 1,
-                name: "Pieza Superior (E1)",
-                // Top L-shape with top-right triangular peak
-                path: "M 0,160 L 0,40 L 140,40 L 140,0 L 180,40 L 180,80 L 60,80 L 60,160 Z",
-                viewBox: "0 0 180 160",
-                width: 180,
-                height: 160
-            },
-            {
-                id: 2,
-                name: "Pieza Central (E2)",
-                // Middle L-shape with top-right triangular peak
-                path: "M 0,160 L 0,40 L 120,40 L 120,0 L 160,40 L 160,80 L 60,80 L 60,160 Z",
-                viewBox: "0 0 160 160",
-                width: 160,
-                height: 160
-            },
-            {
-                id: 3,
-                name: "Pieza Inferior (E3)",
-                // Bottom bar with 45° slanted left side and top-right triangular peak
-                path: "M 0,80 L 40,40 L 160,40 L 160,0 L 200,40 L 200,80 Z",
-                viewBox: "0 0 200 80",
-                width: 200,
-                height: 80
-            }
+        // GEOMETRIC PIECE DEFINITIONS (Scale: 1 unit = 25px grid unit)
+        // Piece 1 & 2: L-shape with top hook (Width: 125px, Height: 175px)
+        const SVG_PIECE_1_2 = `
+            <svg width="125" height="175" viewBox="0 0 125 175">
+                <path d="M 100 0 L 125 50 L 125 100 L 50 100 L 50 175 L 0 175 L 0 50 L 100 50 Z" 
+                      fill="var(--piece-color)" stroke="var(--piece-stroke)" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+        `;
+
+        // Piece 3: Diagonal base bar with top hook (Width: 175px, Height: 100px)
+        const SVG_PIECE_3 = `
+            <svg width="175" height="100" viewBox="0 0 175 100">
+                <path d="M 0 100 L 50 50 L 150 50 L 150 0 L 175 50 L 175 100 Z" 
+                      fill="var(--piece-color)" stroke="var(--piece-stroke)" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+        `;
+
+        let piecesState = [
+            { id: 1, svg: SVG_PIECE_1_2, width: 125, height: 175, x: 50, y: 120, rotation: 0, flipped: false },
+            { id: 2, svg: SVG_PIECE_1_2, width: 125, height: 175, x: 220, y: 120, rotation: 90, flipped: false },
+            { id: 3, svg: SVG_PIECE_3, width: 175, height: 100, x: 400, y: 150, rotation: 0, flipped: false }
         ];
 
-        let piecesState = [];
-        let selectedPieceId = null;
-        let isDragging = false;
-        let dragOffset = { x: 0, y: 0 };
-        let lastTapTimes = {};
+        let selectedPieceId = 1;
+        let activeDrag = null;
+        let lastTapTime = 0;
 
-        // Theme management state
-        const themes = ['grey', 'light', 'dark'];
-        const themeNames = { 'grey': 'Gris', 'light': 'Claro', 'dark': 'Oscuro' };
-        let currentThemeIndex = 0; // Default to grey background
-
-        // DOM Element references
-        const piecesContainer = document.getElementById('piecesContainer');
-        const boardContainer = document.getElementById('boardContainer');
-        const selectedPieceLabel = document.getElementById('selectedPieceLabel');
-        const angleSlider = document.getElementById('angleSlider');
-        const angleValue = document.getElementById('angleValue');
+        const workspace = document.getElementById('workspace');
         const victoryModal = document.getElementById('victoryModal');
-        const instructionsModal = document.getElementById('instructionsModal');
+        const themes = ['theme-grey', 'theme-light', 'theme-dark'];
+        let currentThemeIndex = 0;
 
-        function initPuzzle() {
-            piecesContainer.innerHTML = '';
-            const boardRect = boardContainer.getBoundingClientRect();
-
-            piecesState = PIECE_DEFINITIONS.map((def, index) => {
-                let initialX = 40 + (index * 70) % Math.max(100, boardRect.width - 240);
-                let initialY = 40 + index * 110;
-
-                if (window.innerWidth < 640) {
-                    initialX = 20 + (index * 25);
-                    initialY = 30 + index * 100;
-                }
-
-                // Initial random orientations
-                const rotations = [0, 90, 180, 270];
-                const randomRotation = rotations[Math.floor(Math.random() * rotations.length)];
-
-                return {
-                    ...def,
-                    x: initialX,
-                    y: initialY,
-                    rotation: randomRotation,
-                    flipped: false
-                };
-            });
-
-            selectedPieceId = null;
-            updateSelectionUI();
+        function initApp() {
             renderPieces();
-            victoryModal.classList.remove('active');
+            setupEventListeners();
         }
 
         function renderPieces() {
+            // Remove existing DOM elements for pieces
+            const oldElements = workspace.querySelectorAll('.puzzle-piece');
+            oldElements.forEach(el => el.remove());
+
             piecesState.forEach(piece => {
-                let el = document.getElementById(`piece-${piece.id}`);
-                
-                if (!el) {
-                    el = document.createElement('div');
-                    el.id = `piece-${piece.id}`;
-                    el.className = 'puzzle-piece';
-                    el.innerHTML = `
-                        <svg viewBox="${piece.viewBox}" style="width: 100%; height: 100%;">
-                            <path d="${piece.path}" />
-                        </svg>
-                    `;
-                    
-                    // Attach pointer events for interaction
-                    el.addEventListener('pointerdown', (e) => onPointerDown(e, piece.id));
-                    
-                    // Native desktop double-click rotation
-                    el.addEventListener('dblclick', (e) => {
-                        e.stopPropagation();
-                        rotatePiece(piece.id, 90);
-                    });
+                const div = document.createElement('div');
+                div.className = `puzzle-piece ${piece.id === selectedPieceId ? 'selected' : ''}`;
+                div.id = `piece-${piece.id}`;
+                div.innerHTML = piece.svg;
 
-                    piecesContainer.appendChild(el);
-                }
+                updatePieceTransform(div, piece);
 
-                const scale = window.innerWidth < 640 ? 0.75 : 0.95;
-                const width = piece.width * scale;
-                const height = piece.height * scale;
+                // Mouse & Touch Interaction
+                div.addEventListener('mousedown', (e) => startDrag(e, piece.id));
+                div.addEventListener('touchstart', (e) => startDrag(e, piece.id), { passive: false });
 
-                el.style.width = `${width}px`;
-                el.style.height = `${height}px`;
-                el.style.left = `${piece.x}px`;
-                el.style.top = `${piece.y}px`;
+                workspace.appendChild(div);
+            });
+        }
 
-                const flipScale = piece.flipped ? -1 : 1;
-                el.style.transform = `rotate(${piece.rotation}deg) scaleX(${flipScale})`;
+        function updatePieceTransform(element, piece) {
+            element.style.left = `${piece.x}px`;
+            element.style.top = `${piece.y}px`;
+            const scaleX = piece.flipped ? -1 : 1;
+            element.style.transform = `rotate(${piece.rotation}deg) scaleX(${scaleX})`;
+        }
 
-                if (selectedPieceId === piece.id) {
-                    el.classList.add('selected');
-                    el.style.zIndex = '30';
-                } else {
-                    el.classList.remove('selected');
-                    el.style.zIndex = '10';
+        function selectPiece(id) {
+            selectedPieceId = id;
+            piecesState.forEach(p => {
+                const el = document.getElementById(`piece-${p.id}`);
+                if (el) {
+                    if (p.id === id) {
+                        el.classList.add('selected');
+                    } else {
+                        el.classList.remove('selected');
+                    }
                 }
             });
         }
 
-        function onPointerDown(e, pieceId) {
-            e.stopPropagation();
+        function startDrag(e, id) {
+            e.preventDefault();
+            sound.playPick();
+            selectPiece(id);
 
-            // Detect double-tap for mobile devices
-            const now = Date.now();
-            const lastTap = lastTapTimes[pieceId] || 0;
-            if (now - lastTap < 300) {
-                // Double tap detected! Rotate piece
-                rotatePiece(pieceId, 90);
-                lastTapTimes[pieceId] = 0;
+            // Double click / Double tap detection for quick 90° rotation
+            const currentTime = new Date().getTime();
+            const tapLength = currentTime - lastTapTime;
+            if (tapLength < 300 && tapLength > 0) {
+                rotateSelected(90);
+                lastTapTime = 0;
                 return;
             }
-            lastTapTimes[pieceId] = now;
+            lastTapTime = currentTime;
 
-            sound.playPickup();
-            selectedPieceId = pieceId;
-            isDragging = true;
+            const piece = piecesState.find(p => p.id === id);
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
 
-            const piece = piecesState.find(p => p.id === pieceId);
-            dragOffset = {
-                x: e.clientX - piece.x,
-                y: e.clientY - piece.y
+            activeDrag = {
+                id,
+                startX: clientX,
+                startY: clientY,
+                initialPieceX: piece.x,
+                initialPieceY: piece.y
             };
 
-            updateSelectionUI();
-            renderPieces();
+            const el = document.getElementById(`piece-${id}`);
+            if (el) el.classList.add('dragging');
 
-            document.addEventListener('pointermove', onPointerMove);
-            document.addEventListener('pointerup', onPointerUp);
+            window.addEventListener('mousemove', onDrag);
+            window.addEventListener('touchmove', onDrag, { passive: false });
+            window.addEventListener('mouseup', endDrag);
+            window.addEventListener('touchend', endDrag);
         }
 
-        function onPointerMove(e) {
-            if (!isDragging || !selectedPieceId) return;
+        function onDrag(e) {
+            if (!activeDrag) return;
+            e.preventDefault();
 
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            const dx = clientX - activeDrag.startX;
+            const dy = clientY - activeDrag.startY;
+
+            const piece = piecesState.find(p => p.id === activeDrag.id);
+            piece.x = activeDrag.initialPieceX + dx;
+            piece.y = activeDrag.initialPieceY + dy;
+
+            const el = document.getElementById(`piece-${piece.id}`);
+            if (el) updatePieceTransform(el, piece);
+        }
+
+        function endDrag() {
+            if (!activeDrag) return;
+
+            sound.playDrop();
+            const piece = piecesState.find(p => p.id === activeDrag.id);
+
+            // Snap position to 25px grid intervals for easy precise alignment
+            piece.x = Math.round(piece.x / 25) * 25;
+            piece.y = Math.round(piece.y / 25) * 25;
+
+            const el = document.getElementById(`piece-${piece.id}`);
+            if (el) {
+                el.classList.remove('dragging');
+                updatePieceTransform(el, piece);
+            }
+
+            activeDrag = null;
+            window.removeEventListener('mousemove', onDrag);
+            window.removeEventListener('touchmove', onDrag);
+            window.removeEventListener('mouseup', endDrag);
+            window.removeEventListener('touchend', endDrag);
+        }
+
+        function rotateSelected(deg) {
+            if (!selectedPieceId) return;
             const piece = piecesState.find(p => p.id === selectedPieceId);
             if (!piece) return;
 
-            piece.x = e.clientX - dragOffset.x;
-            piece.y = e.clientY - dragOffset.y;
-
-            const boardRect = boardContainer.getBoundingClientRect();
-            piece.x = Math.max(-40, Math.min(boardRect.width - 80, piece.x));
-            piece.y = Math.max(-40, Math.min(boardRect.height - 80, piece.y));
-
-            renderPieces();
-        }
-
-        function onPointerUp(e) {
-            if (!isDragging) return;
-            isDragging = false;
-            sound.playDrop();
-
-            document.removeEventListener('pointermove', onPointerMove);
-            document.removeEventListener('pointerup', onPointerUp);
-        }
-
-        function rotatePiece(pieceId, angle) {
-            const piece = piecesState.find(p => p.id === pieceId);
-            if (!piece) return;
-
-            piece.rotation = (piece.rotation + angle + 360) % 360;
             sound.playRotate();
-            if (selectedPieceId === pieceId) {
-                updateSelectionUI();
-            }
-            renderPieces();
-        }
+            piece.rotation = (piece.rotation + deg) % 360;
 
-        function rotateSelected(angle) {
-            if (selectedPieceId) {
-                rotatePiece(selectedPieceId, angle);
-            }
+            const el = document.getElementById(`piece-${piece.id}`);
+            if (el) updatePieceTransform(el, piece);
         }
 
         function flipSelected() {
@@ -931,147 +711,92 @@
             const piece = piecesState.find(p => p.id === selectedPieceId);
             if (!piece) return;
 
-            piece.flipped = !piece.flipped;
             sound.playRotate();
-            renderPieces();
-        }
+            piece.flipped = !piece.flipped;
 
-        function updateSelectionUI() {
-            const piece = piecesState.find(p => p.id === selectedPieceId);
-            if (piece) {
-                selectedPieceLabel.innerHTML = `
-                    <i class="fa-solid fa-shapes" style="color: var(--primary-btn);"></i>
-                    <span>${piece.name}</span>
-                `;
-                angleSlider.value = piece.rotation % 360;
-                angleValue.textContent = `${piece.rotation % 360}°`;
-            } else {
-                selectedPieceLabel.innerHTML = `
-                    <i class="fa-solid fa-mouse-pointer" style="color: var(--text-muted);"></i>
-                    <span>Haz clic en una pieza</span>
-                `;
-                angleSlider.value = 0;
-                angleValue.textContent = `0°`;
-            }
+            const el = document.getElementById(`piece-${piece.id}`);
+            if (el) updatePieceTransform(el, piece);
         }
 
         function checkSolution() {
-            if (piecesState.length < 3) return;
-
             const p1 = piecesState.find(p => p.id === 1);
             const p2 = piecesState.find(p => p.id === 2);
             const p3 = piecesState.find(p => p.id === 3);
 
-            // Check if all pieces have matching normalized rotation
-            const rot1 = p1.rotation % 360;
-            const rot2 = p2.rotation % 360;
-            const rot3 = p3.rotation % 360;
+            // Normalize rotation angles to [0, 360)
+            const rot1 = (p1.rotation % 360 + 360) % 360;
+            const rot2 = (p2.rotation % 360 + 360) % 360;
+            const rot3 = (p3.rotation % 360 + 360) % 360;
 
-            const sameRotation = (rot1 === rot2) && (rot2 === rot3);
+            // Correct orientation: 0 degrees and un-flipped for all 3 pieces
+            const correctOrientation = (rot1 === 0 && rot2 === 0 && rot3 === 0) &&
+                                       (!p1.flipped && !p2.flipped && !p3.flipped);
 
-            // Check vertical stack positioning relative offsets
+            // Spatial alignment check relative to Piece 1
+            // P2 stem is aligned with P1 stem horizontally (dx = 0), separated vertically by 2 grid squares (dy = 175px)
             const dx12 = p2.x - p1.x;
             const dy12 = p2.y - p1.y;
+
+            // P3 top-left corner is aligned with P1 stem left edge (dx = -50px relative to P1 bounding box),
+            // separated vertically from P2 by 2 grid squares (dy = 350px relative to P1 bounding box)
             const dx13 = p3.x - p1.x;
             const dy13 = p3.y - p1.y;
 
-            // Tolerance check for alignment
-            const isStackedCorrectly = Math.abs(dx12) < 45 && Math.abs(dx13) < 45 && dy12 > 20 && dy13 > dy12;
+            const TOLERANCE = 15; // Pixel tolerance for snapping/grid
 
-            if (sameRotation && isStackedCorrectly) {
+            const isPositionedCorrectly = Math.abs(dx12) <= TOLERANCE &&
+                                         Math.abs(dy12 - 175) <= TOLERANCE &&
+                                         Math.abs(dx13 - (-50)) <= TOLERANCE &&
+                                         Math.abs(dy13 - 350) <= TOLERANCE;
+
+            if (correctOrientation && isPositionedCorrectly) {
                 sound.playVictory();
                 victoryModal.classList.add('active');
             } else {
-                // Show tip on board
                 const tip = document.getElementById('infoTip');
-                tip.innerHTML = `<i class="fa-solid fa-circle-xmark" style="color: #e53e3e;"></i><span>Aún no está alineado. ¡Ajusta las piezas!</span>`;
+                tip.innerHTML = `<i class="fa-solid fa-circle-xmark" style="color: #e53e3e;"></i><span>Las piezas deben estar bien orientadas y alineadas para formar la letra E.</span>`;
                 setTimeout(() => {
                     tip.innerHTML = `<i class="fa-solid fa-hand-pointer" style="color: var(--primary-btn);"></i><span>Haz <strong>doble clic</strong> o <strong>doble toque</strong> sobre una pieza para girarla</span>`;
-                }, 3000);
+                }, 4000);
             }
         }
 
-        function toggleTheme() {
-            currentThemeIndex = (currentThemeIndex + 1) % themes.length;
-            const theme = themes[currentThemeIndex];
-            document.body.className = `theme-${theme}`;
-            document.getElementById('themeLabel').textContent = `Fondo: ${themeNames[theme]}`;
+        function resetPositions() {
+            sound.playPick();
+            piecesState = [
+                { id: 1, svg: SVG_PIECE_1_2, width: 125, height: 175, x: 50, y: 120, rotation: 0, flipped: false },
+                { id: 2, svg: SVG_PIECE_1_2, width: 125, height: 175, x: 220, y: 120, rotation: 90, flipped: false },
+                { id: 3, svg: SVG_PIECE_3, width: 175, height: 100, x: 400, y: 150, rotation: 0, flipped: false }
+            ];
+            renderPieces();
         }
 
-        function bindEvents() {
-            // Deselect piece on clicking board background
-            boardContainer.addEventListener('pointerdown', (e) => {
-                if (e.target === boardContainer || e.target.id === 'piecesContainer') {
-                    selectedPieceId = null;
-                    updateSelectionUI();
-                    renderPieces();
-                }
-            });
+        function toggleTheme() {
+            document.body.classList.remove(themes[currentThemeIndex]);
+            currentThemeIndex = (currentThemeIndex + 1) % themes.length;
+            document.body.classList.add(themes[currentThemeIndex]);
+        }
 
-            // Rotation buttons
-            document.getElementById('rotCCW').addEventListener('click', () => rotateSelected(-45));
-            document.getElementById('rotCW').addEventListener('click', () => rotateSelected(45));
-            document.getElementById('rot90').addEventListener('click', () => rotateSelected(90));
-            document.getElementById('flipBtn').addEventListener('click', flipSelected);
+        function openModal(id) {
+            document.getElementById(id).classList.add('active');
+        }
 
-            // Slider rotation
-            angleSlider.addEventListener('input', (e) => {
-                if (!selectedPieceId) return;
-                const piece = piecesState.find(p => p.id === selectedPieceId);
-                if (piece) {
-                    piece.rotation = parseInt(e.target.value);
-                    angleValue.textContent = `${piece.rotation}°`;
-                    renderPieces();
-                }
-            });
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('active');
+        }
 
-            // Actions & Modals
-            document.getElementById('checkBtn').addEventListener('click', checkSolution);
-            document.getElementById('resetBtn').addEventListener('click', () => {
-                sound.playDrop();
-                initPuzzle();
-            });
-            document.getElementById('playAgainBtn').addEventListener('click', initPuzzle);
-
-            // Theme toggle button
-            document.getElementById('themeToggleBtn').addEventListener('click', toggleTheme);
-
-            // Instructions modal toggle
-            const instructionsModal = document.getElementById('instructionsModal');
-            document.getElementById('instructionsBtn').addEventListener('click', () => {
-                instructionsModal.classList.add('active');
-            });
-            document.getElementById('closeInstructionsBtn').addEventListener('click', () => {
-                instructionsModal.classList.remove('active');
-            });
-            document.getElementById('gotItBtn').addEventListener('click', () => {
-                instructionsModal.classList.remove('active');
-            });
-
-            // Audio toggle
-            document.getElementById('soundToggle').addEventListener('click', () => {
-                sound.enabled = !sound.enabled;
-                const icon = document.getElementById('soundIcon');
-                icon.className = sound.enabled ? 'fa-solid fa-volume-high' : 'fa-solid fa-volume-xmark';
-            });
-
-            // Keyboard navigation
+        function setupEventListeners() {
+            // Keyboard shortcuts
             window.addEventListener('keydown', (e) => {
-                if (!selectedPieceId) return;
-                if (e.key === 'ArrowLeft' || e.key === 'a') rotateSelected(-45);
-                if (e.key === 'ArrowRight' || e.key === 'd') rotateSelected(45);
                 if (e.key === 'r' || e.key === 'R') rotateSelected(90);
                 if (e.key === 'f' || e.key === 'F') flipSelected();
+                if (e.key === 'ArrowRight') rotateSelected(45);
+                if (e.key === 'ArrowLeft') rotateSelected(-45);
             });
-
-            window.addEventListener('resize', renderPieces);
         }
 
-        // Initialize on load
-        window.addEventListener('DOMContentLoaded', () => {
-            initPuzzle();
-            bindEvents();
-        });
+        // Initialize application on page load
+        window.onload = initApp;
     </script>
 </body>
 </html>
